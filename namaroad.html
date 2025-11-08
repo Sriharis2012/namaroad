@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nama Road - Web Navigation App</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f3f6fa;
+      color: #222;
+    }
+    header {
+      background: #0066cc;
+      color: #fff;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 {
+      margin: 0;
+      font-weight: 700;
+    }
+    main {
+      max-width: 800px;
+      margin: 30px auto;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+      padding: 15px;
+    }
+    #map {
+      height: 400px;
+      width: 100%;
+      border-radius: 10px;
+      margin-top: 16px;
+    }
+    #status {
+      margin-top: 12px;
+      color: #333;
+      font-size: 1.04em;
+    }
+    button {
+      background: #007acc;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 12px 24px;
+      font-size: 1em;
+      cursor: pointer;
+      margin-top: 14px;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #005f99;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Nama Road</h1>
+    <p>Web Navigation with NavIC-ready Devices</p>
+  </header>
+  <main>
+    <h2>Find Your Location</h2>
+    <div id="status">Your location will appear on the map.</div>
+    <button onclick="locate()">Show My Location</button>
+    <div id="map"></div>
+  </main>
+  <footer style="text-align:center; color:#666; padding:18px;">
+    &copy; 2025 Nama Road. Web App.
+  </footer>
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    let map;
+    function locate() {
+      if (!navigator.geolocation) {
+        document.getElementById('status').textContent = 'Geolocation is not supported by your browser.';
+        return;
+      }
+      document.getElementById('status').textContent = 'Locating…';
+      navigator.geolocation.getCurrentPosition(success, error);
+    }
+    function success(position) {
+      const latitude  = position.coords.latitude;
+      const longitude = position.coords.longitude;
+      document.getElementById('status').textContent = `Latitude: ${latitude.toFixed(6)}, Longitude: ${longitude.toFixed(6)}`;
+      if (!map) {
+        map = L.map('map').setView([latitude, longitude], 16);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 18,
+        }).addTo(map);
+      } else {
+        map.setView([latitude, longitude], 16);
+      }
+      L.marker([latitude, longitude]).addTo(map)
+        .bindPopup('You are here')
+        .openPopup();
+    }
+    function error() {
+      document.getElementById('status').textContent = 'Unable to retrieve your location.';
+    }
+  </script>
+</body>
+</html>
